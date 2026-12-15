@@ -1,0 +1,28 @@
+[package]
+name = "viper-interior-map-zoom"
+description = "Zoom into any interior on the GTA VI pause map from anywhere in Leonida, with multi-story floor level cycling and an Interior Directory."
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[workspace]
+
+[lib]
+name = "viper_interior_map_zoom"
+crate-type = ["cdylib"]
+
+[dependencies]
+viper = { git = "https://github.com/viper-community/viper", rev = "b871b44ae27c0c0a2e2ed24bb65849f8659314b4" }
+viper-rt = { git = "https://github.com/viper-community/viper", rev = "b871b44ae27c0c0a2e2ed24bb65849f8659314b4" }
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+opt-level = "s"
+lto = true
+codegen-units = 1
+debug = false
+strip = true

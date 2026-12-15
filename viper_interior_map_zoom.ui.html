@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Interior Map Zoom — Settings</title>
+<style>
+  :root {
+    --bg: transparent;
+    --surface: rgba(255, 255, 255, 0.04);
+    --surface-hover: rgba(255, 255, 255, 0.07);
+    --border: rgba(255, 255, 255, 0.10);
+    --text: #eef1f7;
+    --muted: #9aa3b2;
+    --accent: #ff5ca8;
+    --accent-soft: rgba(255, 92, 168, 0.16);
+    --ok: #3ddc97;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    padding: 14px 16px 18px;
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .hdr {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .hdr h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  .hdr .sub {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .row + .row {
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .label {
+    font-weight: 500;
+    color: var(--text);
+  }
+  .desc {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .toggle {
+    position: relative;
+    width: 42px;
+    height: 24px;
+    flex: 0 0 auto;
+  }
+  .toggle input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+  }
+  .slider {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease;
+  }
+  .slider::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #ffffff;
+    transition: transform 0.16s ease;
+  }
+  .toggle input:checked + .slider {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .toggle input:checked + .slider::before {
+    transform: translateX(18px);
+  }
+  .seg {
+    display: inline-flex;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+    flex: 0 0 auto;
+  }
+  .seg button {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease;
+  }
+  .seg button:hover {
+    color: var(--text);
+    background: var(--surface-hover);
+  }
+  .seg button.active {
+    background: var(--accent-soft);
+    color: #ffd3e7;
+    box-shadow: inset 0 0 0 1px rgba(255, 92, 168, 0.45);
+  }
+  .tip {
+    color: var(--muted);
+    font-size: 12px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px dashed rgba(255, 255, 255, 0.10);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    line-height: 1.5;
+  }
+  .tip strong { color: var(--text); font-weight: 600; }
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .status {
+    min-height: 18px;
+    transition: color 0.15s ease;
+  }
+  .status.ok { color: var(--ok); }
+  .btn-reset {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .btn-reset:hover { background: var(--surface-hover); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <h1>Interior Map Zoom</h1>
+    <span class="sub">mods/viper-interior-map-zoom/settings.toml</span>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div class="meta">
+        <span class="label">Enable Remote Interior Zoom</span>
+        <span class="desc">Hover over any map-enabled interior on the Pause Map and zoom in from anywhere in Leonida.</span>
+      </div>
+      <label class="toggle">
+        <input id="enabled" type="checkbox" checked />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="row">
+      <div class="meta">
+        <span class="label">Pause Map Cursor Snap Radius</span>
+        <span class="desc">Extra margin around each interior footprint when hovering the Pause Map cursor.</span>
+      </div>
+      <div class="seg" id="snapRadiusSeg" role="group" aria-label="Cursor snap radius">
+        <button type="button" data-idx="0">20 m</button>
+        <button type="button" data-idx="1" class="active">35 m</button>
+        <button type="button" data-idx="2">60 m</button>
+        <button type="button" data-idx="3">100 m</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="meta">
+        <span class="label">Floor &amp; Interior HUD Indicator</span>
+        <span class="desc">Show an on-screen notification with the active interior and floor level when focusing or cycling floors.</span>
+      </div>
+      <label class="toggle">
+        <input id="showHud" type="checkbox" checked />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="row">
+      <div class="meta">
+        <span class="label">Auto-Restore on Pause Map Close</span>
+        <span class="desc">Automatically clear remote interior focus and restore normal radar when leaving the Pause Map.</span>
+      </div>
+      <label class="toggle">
+        <input id="autoClear" type="checkbox" checked />
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <div class="tip">
+    <strong>In-game Controls:</strong> Open the Pause Map and hover over any interior to zoom into its floorplan from anywhere.
+    On multi-story buildings, switch floors using GTA VI's native pause-map floor selector, the <strong>Interior Map Zoom</strong> mod menu
+    (includes an <em>Interior Directory</em> by region and multi-story buildings), or bind <strong>Floor Up / Floor Down</strong> in VIper's <em>Key Bindings</em>.
+  </div>
+
+  <div class="footer">
+    <span class="status" id="status">Ready</span>
+    <button type="button" class="btn-reset" id="resetBtn">Reset Defaults</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  const DEFAULTS = {
+    enabled: true,
+    snap_radius_index: 1,
+    show_hud_indicator: true,
+    auto_clear_on_close: true,
+  };
+
+  let state = { ...DEFAULTS };
+  let baseParsed = {};
+
+  const elEnabled = document.getElementById("enabled");
+  const elShowHud = document.getElementById("showHud");
+  const elAutoClear = document.getElementById("autoClear");
+  const elSeg = document.getElementById("snapRadiusSeg");
+  const elStatus = document.getElementById("status");
+  const elReset = document.getElementById("resetBtn");
+
+  function setStatus(msg, ok) {
+    elStatus.textContent = msg;
+    elStatus.className = ok ? "status ok" : "status";
+  }
+
+  function clampIdx(v) {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return DEFAULTS.snap_radius_index;
+    return Math.max(0, Math.min(3, Math.round(n)));
+  }
+
+  function render() {
+    elEnabled.checked = Boolean(state.enabled);
+    elShowHud.checked = Boolean(state.show_hud_indicator);
+    elAutoClear.checked = Boolean(state.auto_clear_on_close);
+    const idx = clampIdx(state.snap_radius_index);
+    elSeg.querySelectorAll("button").forEach((btn) => {
+      btn.classList.toggle("active", Number(btn.dataset.idx) === idx);
+    });
+  }
+
+  function loadFromParsed(parsed) {
+    baseParsed = parsed && typeof parsed === "object" ? JSON.parse(JSON.stringify(parsed)) : {};
+    const m = baseParsed.mod && typeof baseParsed.mod === "object" ? baseParsed.mod : {};
+    state = {
+      enabled: typeof m.enabled === "boolean" ? m.enabled : DEFAULTS.enabled,
+      snap_radius_index: m.snap_radius_index !== undefined ? clampIdx(m.snap_radius_index) : DEFAULTS.snap_radius_index,
+      show_hud_indicator: typeof m.show_hud_indicator === "boolean" ? m.show_hud_indicator : DEFAULTS.show_hud_indicator,
+      auto_clear_on_close: typeof m.auto_clear_on_close === "boolean" ? m.auto_clear_on_close : DEFAULTS.auto_clear_on_close,
+    };
+    render();
+  }
+
+  async function save() {
+    if (!window.viperMod || typeof window.viperMod.saveParsed !== "function") {
+      setStatus("Saved locally (preview mode)", true);
+      return;
+    }
+    const next = JSON.parse(JSON.stringify(baseParsed || {}));
+    if (!next.mod || typeof next.mod !== "object") next.mod = {};
+    next.mod.enabled = Boolean(state.enabled);
+    next.mod.snap_radius_index = clampIdx(state.snap_radius_index);
+    next.mod.show_hud_indicator = Boolean(state.show_hud_indicator);
+    next.mod.auto_clear_on_close = Boolean(state.auto_clear_on_close);
+    try {
+      await window.viperMod.saveParsed(next);
+      baseParsed = next;
+      setStatus("Saved to settings.toml", true);
+    } catch (err) {
+      setStatus("Save failed: " + (err && err.message ? err.message : String(err)), false);
+    }
+  }
+
+  elEnabled.addEventListener("change", () => {
+    state.enabled = elEnabled.checked;
+    save();
+  });
+  elShowHud.addEventListener("change", () => {
+    state.show_hud_indicator = elShowHud.checked;
+    save();
+  });
+  elAutoClear.addEventListener("change", () => {
+    state.auto_clear_on_close = elAutoClear.checked;
+    save();
+  });
+  elSeg.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-idx]");
+    if (!btn) return;
+    state.snap_radius_index = clampIdx(btn.dataset.idx);
+    render();
+    save();
+  });
+  elReset.addEventListener("click", () => {
+    state = { ...DEFAULTS };
+    render();
+    save();
+  });
+
+  render();
+  if (window.viperMod && typeof window.viperMod.onConfig === "function") {
+    window.viperMod.onConfig((cfg) => {
+      loadFromParsed(cfg && cfg.parsed ? cfg.parsed : {});
+      setStatus("Loaded", false);
+    });
+  }
+})();
+</script>
+</body>
+</html>

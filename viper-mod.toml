@@ -1,0 +1,8 @@
+# What the VIper marketplace needs to know about this mod. The version is the one in Cargo.toml.
+id = "interior-map-zoom"
+dll = "viper_interior_map_zoom.dll"
+name = "Interior Map Zoom"
+description = "Zoom into any interior floorplan on the GTA VI pause map from anywhere on the map—not just the building you are currently inside—and inspect every individual level of multi-story buildings. Hover over any interior on the pause map and zoom in normally, switch floors using GTA VI's native floor selector, rebindable Floor Up / Floor Down hotkeys, or the built-in Interior Directory (browse by region or multi-story buildings). Cleanly restores vanilla map and radar state when unzooming, closing the pause map, or unloading."
+license = "GPL-3.0-or-later"
+abi = 2
+ui = "viper_interior_map_zoom.ui.html"
